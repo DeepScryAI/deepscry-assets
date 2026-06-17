@@ -82,6 +82,33 @@ done
 convert "$root/emblem/emblem_16.png" "$root/emblem/emblem_32.png" \
   "$root/emblem/emblem_48.png" "$root/emblem/favicon.ico"
 
+# --------------------------------------------------------------------------
+# OPAQUE app-icon variants (mtg-1243). The transparent emblem master is
+# correct, but home-screen launchers composite a transparent icon onto a
+# WHITE system background — so a full-bleed-square transparent emblem reads as
+# a "white square/circle with a tiny logo" once the OS applies its icon mask.
+# Two opaque-on-dark-brand variants fix that:
+#
+#   emblem_maskable_512.png  PWA `purpose: maskable` — the emblem inset to the
+#                            ~80% Android safe zone on the dark brand bg, so a
+#                            circle/squircle crop never clips the dragon and the
+#                            corners are brand-dark, never white.
+#   emblem_apple_180.png     iOS apple-touch-icon — iOS ignores transparency and
+#                            composites on white, so ship an OPAQUE full-bleed
+#                            dark-brand tile instead of a transparent PNG.
+#
+# Brand background = #0a0a14 (matches site.webmanifest theme/background_color).
+# --------------------------------------------------------------------------
+brand_bg="#0a0a14"
+# Maskable: emblem at ~78% (400/512) of the frame, centered, on brand bg.
+convert -size 512x512 "xc:$brand_bg" \
+  \( "$emblem_master" -resize 400x400 \) -gravity center -compose over -composite \
+  -strip "$root/emblem/emblem_maskable_512.png"
+# Apple touch: full-bleed emblem on opaque brand bg at 180px.
+convert -size 180x180 "xc:$brand_bg" \
+  \( "$emblem_master" -resize 180x180 \) -gravity center -compose over -composite \
+  -strip "$root/emblem/emblem_apple_180.png"
+
 echo
 echo "Regenerated logo + emblem masters and derivatives."
 echo "Web copies are pulled into mtg-forge-rs/web/ at deploy/validate time by"
