@@ -1,5 +1,7 @@
 # deepscry-assets
 
+> **Google Drive / `rclone` + `git-annex` setup (internal hosts & external collaborators):** see [**`RCLONE_SETUP.md`**](RCLONE_SETUP.md).
+
 Design source assets for **DeepScry** (the `mtg-forge-rs` web frontend at
 deepscry.net).
 
